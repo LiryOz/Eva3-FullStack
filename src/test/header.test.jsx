@@ -1,4 +1,5 @@
 import { render, screen } from '@testing-library/react'
+import userEvent from '@testing-library/user-event'
 import { MemoryRouter } from 'react-router'
 import { beforeEach, describe, expect, it } from 'vitest'
 import Header from '../components/header.jsx'
@@ -48,5 +49,24 @@ describe('Header', () => {
 
     // busca el numero cero que esta al lado de la palabra carrito
     expect(screen.getByText('0')).toBeInTheDocument()
+  })
+
+  // revisa que el boton de hamburguesa abra y cierre el menu
+  it('abre y cierra el menu de hamburguesa', async () => {
+    render(
+      <MemoryRouter>
+        <Header />
+      </MemoryRouter>,
+    )
+
+    // al empezar el menu esta cerrado
+    const lista = screen.getByRole('list')
+    expect(lista).not.toHaveClass('abierto')
+
+    // un clic lo abre y otro lo cierra
+    await userEvent.click(screen.getByLabelText('Abrir menú'))
+    expect(lista).toHaveClass('abierto')
+    await userEvent.click(screen.getByLabelText('Cerrar menú'))
+    expect(lista).not.toHaveClass('abierto')
   })
 })

@@ -33,10 +33,11 @@ export async function obtenerConToken(ruta) {
   return response.json()
 }
 
-// hace un post a una ruta del backend mandando datos y el token en la cabecera
-export async function enviarConToken(ruta, datos) {
+// manda datos a una ruta del backend con el token en la cabecera
+// metodo puede ser 'POST' (crear) o 'PUT' (editar), por defecto es POST
+export async function enviarConToken(ruta, datos, metodo = 'POST') {
   const response = await fetch(`${API}${ruta}`, {
-    method: 'POST',
+    method: metodo,
     headers: {
       'Content-Type': 'application/json',
       Authorization: `Bearer ${obtenerToken()}`,
@@ -46,6 +47,17 @@ export async function enviarConToken(ruta, datos) {
 
   if (!response.ok) throw new Error(`Error enviando a ${ruta}`)
   return response.json()
+}
+
+// hace un delete a una ruta del backend con el token en la cabecera
+// no devuelve datos porque el backend responde sin contenido (204)
+export async function eliminarConToken(ruta) {
+  const response = await fetch(`${API}${ruta}`, {
+    method: 'DELETE',
+    headers: { Authorization: `Bearer ${obtenerToken()}` },
+  })
+
+  if (!response.ok) throw new Error(`Error eliminando ${ruta}`)
 }
 
 // devuelve el token que se esta usando ahora

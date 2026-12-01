@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import HeaderAdmin from '../../components/headerAdmin'
 import Footer from '../../components/footer'
+import Cargando from '../../components/cargando'
 import { obtenerUsuarios } from '../../services/usuarios'
 
 // Devuelve el nombre del rol que se muestra en la tabla
@@ -32,21 +33,28 @@ const editarUsuario = () => {
   window.alert('Usuario editado')
 }
 
-// Muestra un aviso al eliminar un usuario
-const eliminarUsuario = () => {
-  window.alert('Usuario eliminado')
+// Pregunta si se quiere eliminar el usuario antes de hacerlo
+// window.confirm muestra un pop up con Aceptar y Cancelar y devuelve true o false
+const eliminarUsuario = (usuario) => {
+  if (window.confirm(`¿Estás seguro de eliminar al usuario ${usuario.nombre}?`)) {
+    window.alert('Usuario eliminado')
+  }
 }
 
 // Muestra la tabla de usuarios para el administrador
 const Usuarios = () => {
   // guarda la lista de usuarios que llega del backend
   const [usuarios, setUsuarios] = useState([])
+  // indica si todavia se esta esperando al backend
+  const [cargando, setCargando] = useState(true)
 
   // pide los usuarios al backend una vez cuando se abre la pagina
   useEffect(() => {
     obtenerUsuarios()
       .then((lista) => setUsuarios(lista))
       .catch(() => window.alert('No se pudieron cargar los usuarios'))
+      // finally se ejecuta siempre, haya salido bien o mal
+      .finally(() => setCargando(false))
   }, [])
 
   return (
@@ -63,7 +71,8 @@ const Usuarios = () => {
           <button className="btn btn-primary">+ Crear usuario</button>
         </div>
 
-        {/* Tabla con los datos de cada usuario */}
+        {/* Mientras carga se ve el spinner, despues la tabla con los datos de cada usuario */}
+        {cargando ? <Cargando /> : (
         <div className="card border-0 shadow-sm">
           <div className="card-body p-0">
             <div className="table-responsive">
@@ -97,7 +106,7 @@ const Usuarios = () => {
                         <button className="btn btn-sm btn-outline-primary me-2" onClick={editarUsuario}>
                           Editar
                         </button>
-                        <button className="btn btn-sm btn-outline-danger" onClick={eliminarUsuario}>
+                        <button className="btn btn-sm btn-outline-danger" onClick={() => eliminarUsuario(usuario)}>
                           Eliminar
                         </button>
                       </td>
@@ -108,6 +117,7 @@ const Usuarios = () => {
             </div>
           </div>
         </div>
+        )}
       </main>
 
       <Footer />

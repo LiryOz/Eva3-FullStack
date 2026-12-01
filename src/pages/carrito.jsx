@@ -5,8 +5,8 @@ import {
   cambiarCantidadCarrito,
   obtenerCarrito,
   quitarProductoDelCarrito,
-  vaciarCarrito,
 } from '../services/carrito'
+import { obtenerLinkDePago } from '../services/compras'
 
 // Suma el precio por la cantidad de cada producto para obtener el total
 const calcularTotal = (productos) => {
@@ -23,6 +23,8 @@ const Carrito = () => {
   const [productos, setProductos] = useState(obtenerCarrito())
   // Guarda la opcion de entrega elegida envio o retiro
   const [tipoEntrega, setTipoEntrega] = useState('')
+  // Indica si se esta esperando el link de pago de webpay
+  const [pagando, setPagando] = useState(false)
 
   // Cambia cuantas unidades se llevan de un producto
   const actualizarCantidad = (id, cantidad) => {
@@ -40,16 +42,22 @@ const Carrito = () => {
     setProductos(obtenerCarrito())
   }
 
-  // Termina la compra cuando se envia el formulario
-  const finalizarCompra = (event) => {
+  // Cuando se envia el formulario pide el link de pago y manda al usuario a webpay
+  // El carrito no se vacia aqui, se vacia en compraRealizada si el pago sale bien
+  const finalizarCompra = async (event) => {
     // Evita que la pagina se recargue
     event.preventDefault()
-    // Vacia el carrito y limpia el formulario
-    vaciarCarrito()
-    setProductos([])
-    event.currentTarget.reset()
-    setTipoEntrega('')
-    window.alert('Compra realizada con éxito')
+    setPagando(true)
+
+    try {
+      // el backend crea la transaccion y devuelve la url y el token
+      const datosLinkDePago = await obtenerLinkDePago(productos)
+      // se cambia de pagina al formulario de pago de webpay
+      window.location.href = `${datosLinkDePago.url}?token_ws=${datosLinkDePago.token}`
+    } catch {
+      window.alert('No se pudo conectar con Webpay, intenta de nuevo')
+      setPagando(false)
+    }
   }
 
   const total = calcularTotal(productos)
@@ -170,19 +178,11 @@ const Carrito = () => {
                       </div>
                     )}
 
-                    <div className="col-md-6">
-                      <label className="form-label" htmlFor="metodoPago">Método de pago</label>
-                      <select className="form-select" id="metodoPago" name="pago" defaultValue="" required>
-                        <option value="">Elige un metodo</option>
-                        <option value="debito">Tarjeta de debito</option>
-                        <option value="credito">Tarjeta de credito</option>
-                        <option value="transferencia">Transferencia</option>
-                        <option value="efectivo">Efectivo al recibir o retirar</option>
-                      </select>
-                    </div>
                     <div className="col-12">
-                      <button className="btn btn-primary" type="submit">
-                        Confirmar compra
+                      {/* Mientras se pide el link el boton se desactiva y muestra un spinner */}
+                      <button className="btn btn-primary" type="submit" disabled={pagando}>
+                        {pagando && <span className="spinner-border spinner-border-sm me-2" />}
+                        {pagando ? 'Redirigiendo a Webpay...' : 'Pagar con Webpay'}
                       </button>
                     </div>
                   </div>

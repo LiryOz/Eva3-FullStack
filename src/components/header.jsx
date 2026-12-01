@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { NavLink } from 'react-router'
 import { obtenerCarrito } from '../services/carrito'
+import BarraNavegacion from './barraNavegacion'
 
 // Suma cuantas unidades hay en total dentro del carrito
 const contarProductosDelCarrito = () => {
@@ -30,25 +31,15 @@ const Header = () => {
   }, [])
 
   return (
-    <nav className="site-nav">
-      <div className="nav-inner">
-        {/* Logo y nombre que llevan al inicio */}
-        <NavLink className="site-brand fw-bold fs-4" to="/">
-          <img className="align-middle me-2" src="/Logo.png" alt="" width="32" height="32" />
-          Veterinaria Liry
-        </NavLink>
-
-        {/* Enlaces del menu */}
-        <ul className="nav-links">
-          <li><NavLink to="/">Inicio</NavLink></li>
-          <li><NavLink to="/tienda">Tienda</NavLink></li>
-          <li><NavLink to="/login">🔑 Iniciar Sesión</NavLink></li>
-          <li className="nav-cart">
-            <NavLink to="/carrito">🛒 Carrito <span className="cart-count">{cantidadCarrito}</span></NavLink>
-          </li>
-        </ul>
-      </div>
-    </nav>
+    <BarraNavegacion>
+      {/* Enlaces del menu */}
+      <li><NavLink to="/">Inicio</NavLink></li>
+      <li><NavLink to="/tienda">Tienda</NavLink></li>
+      <li><NavLink to="/login">🔑 Iniciar Sesión</NavLink></li>
+      <li className="nav-cart">
+        <NavLink to="/carrito">🛒 Carrito <span className="cart-count">{cantidadCarrito}</span></NavLink>
+      </li>
+    </BarraNavegacion>
   )
 }
 

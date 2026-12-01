@@ -242,6 +242,68 @@ main {
     margin-left: 1rem;
 }
 
+/* Evita que "Veterinaria Liry" se corte en dos lineas */
+.site-brand {
+    white-space: nowrap;
+}
+
+/* Boton de hamburguesa, escondido en pantallas grandes */
+.nav-toggle {
+    display: none;
+    background: transparent;
+    border: 1px solid rgb(255 255 255 / 40%);
+    border-radius: .4rem;
+    color: #fff;
+    font-size: 1.5rem;
+    line-height: 1;
+    padding: .35rem .7rem;
+    cursor: pointer;
+}
+
+.nav-toggle:hover,
+.nav-toggle:focus-visible {
+    background-color: rgb(255 255 255 / 18%);
+}
+
+/* Pantallas chicas (menos de 992px): se usa el menu de hamburguesa */
+@media (max-width: 991px) {
+    /* permite que el menu baje a una segunda linea debajo del logo */
+    .nav-inner {
+        flex-wrap: wrap;
+        padding: .5rem 0;
+    }
+
+    /* se muestra el boton de hamburguesa */
+    .nav-toggle {
+        display: block;
+    }
+
+    /* los enlaces se esconden y quedan uno debajo del otro */
+    .nav-links {
+        display: none;
+        flex-direction: column;
+        align-items: stretch;
+        gap: .25rem;
+        width: 100%;
+        padding: .5rem 0;
+    }
+
+    /* cuando se aprieta el boton se agrega la clase abierto y el menu aparece */
+    .nav-links.abierto {
+        display: flex;
+    }
+
+    /* cada enlace ocupa todo el ancho para que sea facil de tocar */
+    .nav-links a {
+        display: flex;
+        width: 100%;
+    }
+
+    .nav-links .nav-cart {
+        margin-left: 0;
+    }
+}
+
 /* Circulo rojo con la cantidad de productos del carrito */
 .cart-count {
     display: inline-flex;

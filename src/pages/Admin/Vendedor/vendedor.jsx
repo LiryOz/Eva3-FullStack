@@ -1,12 +1,31 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import HeaderVendedor from '../../../components/headerVendedor'
 import Footer from '../../../components/footer'
-import { guardarProductos, obtenerProductos } from '../../../services/productos'
+import Cargando from '../../../components/cargando'
+import {
+  agregarProducto,
+  cargarProductos,
+  editarProducto,
+  eliminarProducto as eliminarProductoApi,
+  obtenerProductos,
+} from '../../../services/productos'
 
 // Muestra la pagina donde el vendedor agrega, edita y elimina productos
 const Vendedor = () => {
   // Guarda la lista de productos que se ve en la tabla
-  const [productos, setProductos] = useState(obtenerProductos())
+  const [productos, setProductos] = useState([])
+  // Indica si se esta esperando la lista del backend
+  const [cargando, setCargando] = useState(true)
+  // Indica si se esta guardando o eliminando un producto
+  const [guardando, setGuardando] = useState(false)
+
+  // Al abrir la pagina pide la lista actualizada al backend
+  useEffect(() => {
+    cargarProductos()
+      .then(() => setProductos(obtenerProductos()))
+      .catch(() => window.alert('No se pudieron cargar los productos'))
+      .finally(() => setCargando(false))
+  }, [])
 
   // Guarda lo que se escribe en cada campo del formulario
   const [nombre, setNombre] = useState('')
@@ -53,19 +72,9 @@ const Vendedor = () => {
     setMostrarFormulario(false)
   }
 
-  // Busca el id mas grande de la lista y le suma uno para el producto nuevo
-  const crearNuevoId = () => {
-    let mayorId = 0
-    for (const producto of productos) {
-      if (producto.id > mayorId) {
-        mayorId = producto.id
-      }
-    }
-    return mayorId + 1
-  }
-
-  // Guarda el producto cuando se envia el formulario
-  const guardarProducto = (event) => {
+  // Guarda el producto en el backend cuando se envia el formulario
+  // el id ya no se calcula aqui, lo asigna el backend
+  const guardarProducto = async (event) => {
     // Evita que la pagina se recargue
     event.preventDefault()
 
@@ -77,57 +86,50 @@ const Vendedor = () => {
 
     // Arma el producto con lo que se escribio en el formulario
     const producto = {
-      id: idEditando,
       nombre: nombre,
       descripcion: descripcion,
       precio: Number(precio),
       imagen: rutaImagen,
     }
 
-    // Trae la lista de productos guardada en el localstorage
-    const lista = obtenerProductos()
-
-    if (idEditando === null) {
-      // Si es un producto nuevo le da un id y lo pone al final de la lista
-      producto.id = crearNuevoId()
-      lista.push(producto)
-      window.alert('Producto agregado con éxito.')
-    } else {
-      // Si se esta editando busca el producto con ese id y le cambia los datos
-      for (const item of lista) {
-        if (item.id === idEditando) {
-          item.nombre = producto.nombre
-          item.descripcion = producto.descripcion
-          item.precio = producto.precio
-          item.imagen = producto.imagen
-        }
+    setGuardando(true)
+    try {
+      if (idEditando === null) {
+        // Si es un producto nuevo hace un POST
+        await agregarProducto(producto)
+        window.alert('Producto agregado con éxito.')
+      } else {
+        // Si se esta editando hace un PUT con el id del producto
+        await editarProducto(idEditando, producto)
+        window.alert('Producto editado con éxito.')
       }
-      window.alert('Producto editado con éxito.')
+      // Muestra la lista actualizada y cierra el formulario
+      setProductos(obtenerProductos())
+      cerrarFormulario()
+    } catch {
+      window.alert('No se pudo guardar el producto.')
+    } finally {
+      setGuardando(false)
     }
-
-    // Guarda la lista en el localstorage, la muestra en la tabla y cierra el formulario
-    guardarProductos(lista)
-    setProductos(lista)
-    cerrarFormulario()
   }
 
-  // Quita un producto de la lista
-  const eliminarProducto = (id) => {
-    // Trae la lista de productos guardada en el localstorage
-    const lista = obtenerProductos()
-
-    // Busca en que posicion esta el producto y lo saca de la lista con splice
-    for (let posicion = 0; posicion < lista.length; posicion++) {
-      if (lista[posicion].id === id) {
-        lista.splice(posicion, 1)
-        break
-      }
+  // Le pide al backend que elimine un producto
+  const eliminarProducto = async (id) => {
+    // Pregunta antes de borrar para evitar errores
+    if (!window.confirm('¿Seguro que quieres eliminar este producto?')) {
+      return
     }
 
-    // Guarda la lista en el localstorage y la muestra en la tabla
-    guardarProductos(lista)
-    setProductos(lista)
-    window.alert('Producto eliminado.')
+    setGuardando(true)
+    try {
+      await eliminarProductoApi(id)
+      setProductos(obtenerProductos())
+      window.alert('Producto eliminado.')
+    } catch {
+      window.alert('No se pudo eliminar el producto.')
+    } finally {
+      setGuardando(false)
+    }
   }
 
   // Elige el titulo del formulario segun si se crea o se edita
@@ -185,13 +187,17 @@ const Vendedor = () => {
             />
 
             <div>
-              <button className="btn btn-success me-2" type="submit">Guardar</button>
+              <button className="btn btn-success me-2" type="submit" disabled={guardando}>
+                {guardando && <span className="spinner-border spinner-border-sm me-2" />}
+                Guardar
+              </button>
               <button className="btn btn-secondary" type="button" onClick={cerrarFormulario}>Cancelar</button>
             </div>
           </form>
         )}
 
-        {/* Tabla con los productos */}
+        {/* Mientras carga se ve el spinner, despues la tabla con los productos */}
+        {cargando ? <Cargando texto="Cargando productos..." /> : (
         <div className="table-responsive">
           <table className="table table-striped align-middle">
             <thead>
@@ -212,7 +218,7 @@ const Vendedor = () => {
                     <button className="btn btn-sm btn-outline-primary me-2" type="button" onClick={() => abrirFormularioEditar(producto)}>
                       Editar
                     </button>
-                    <button className="btn btn-sm btn-outline-danger" type="button" onClick={() => eliminarProducto(producto.id)}>
+                    <button className="btn btn-sm btn-outline-danger" type="button" disabled={guardando} onClick={() => eliminarProducto(producto.id)}>
                       Eliminar
                     </button>
                   </td>
@@ -221,6 +227,7 @@ const Vendedor = () => {
             </tbody>
           </table>
         </div>
+        )}
       </main>
       <Footer />
     </>

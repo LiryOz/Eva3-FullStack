@@ -1,31 +1,47 @@
 import { useEffect, useState } from 'react'
 import HeaderAdmin from '../../components/headerAdmin'
 import Footer from '../../components/footer'
-import { obtenerHorasAgendadas } from '../../services/horaAgendada'
+import Cargando from '../../components/cargando'
+import { eliminarHoraAgendada, obtenerHorasAgendadas } from '../../services/horaAgendada'
 
 // Muestra la lista de citas para que el administrador pueda eliminarlas
 const GestionarCitas = () => {
   // Guarda las citas que se ven en la tabla
   const [citas, setCitas] = useState([])
+  // indica si todavia se esta esperando al backend
+  const [cargando, setCargando] = useState(true)
 
   // pide las citas al backend una vez cuando se abre la pagina
   useEffect(() => {
     obtenerHorasAgendadas()
       .then((lista) => setCitas(lista))
       .catch(() => window.alert('No se pudieron cargar las citas'))
+      // finally se ejecuta siempre, haya salido bien o mal
+      .finally(() => setCargando(false))
   }, [])
 
-  // Quita la cita con ese id de la tabla
-  // el backend todavia no tiene ruta para borrar, por eso solo se quita de la pantalla
-  const eliminarCita = (id) => {
-    const citasRestantes = []
-    for (const cita of citas) {
-      if (cita.id !== id) {
-        citasRestantes.push(cita)
-      }
+  // Elimina la cita en el backend y despues la quita de la tabla
+  const eliminarCita = async (id) => {
+    // Pregunta antes de borrar, si se aprieta cancelar no hace nada
+    if (!window.confirm('¿Estás seguro de eliminar esta cita?')) {
+      return
     }
-    setCitas(citasRestantes)
-    window.alert('agenda eliminada')
+
+    try {
+      await eliminarHoraAgendada(id)
+
+      // arma una lista nueva con todas las citas menos la eliminada
+      const citasRestantes = []
+      for (const cita of citas) {
+        if (cita.id !== id) {
+          citasRestantes.push(cita)
+        }
+      }
+      setCitas(citasRestantes)
+      window.alert('Cita eliminada')
+    } catch {
+      window.alert('No se pudo eliminar la cita')
+    }
   }
 
   return (
@@ -34,8 +50,10 @@ const GestionarCitas = () => {
       <main className="container py-5">
         <h1 className="mb-4">Gestionar citas</h1>
 
-        {/* Si no hay citas muestra un mensaje, si hay muestra la tabla */}
-        {citas.length === 0 ? (
+        {/* Mientras carga se ve el spinner. Si no hay citas muestra un mensaje, si hay muestra la tabla */}
+        {cargando ? (
+          <Cargando />
+        ) : citas.length === 0 ? (
           <p className="text-muted">No hay citas agendadas</p>
         ) : (
           <div className="table-responsive">

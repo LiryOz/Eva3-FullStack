@@ -10,6 +10,8 @@ const IniciarSesion = () => {
   const navigate = useNavigate()
   // Indica si se muestra el mensaje de datos incorrectos
   const [mostrarError, setMostrarError] = useState(false)
+  // Indica si se esta esperando la respuesta del backend
+  const [cargando, setCargando] = useState(false)
 
   // si alguien tenia la sesion abierta y vuelve al login se cierra su sesion
   // y se vuelve a usar el token de la ui
@@ -30,6 +32,9 @@ const IniciarSesion = () => {
     const correo = datos.get('email').trim().toLowerCase()
     const contrasena = datos.get('password')
 
+    // muestra el spinner mientras el backend responde
+    setCargando(true)
+
     try {
       // le pregunta al backend si el correo y la contraseña son correctos
       const usuario = await iniciarSesion(correo, contrasena)
@@ -45,10 +50,12 @@ const IniciarSesion = () => {
       } else {
         // la cuenta de la ui u otro rol no pueden entrar
         setMostrarError(true)
+        setCargando(false)
       }
     } catch {
       // si el backend responde con error los datos estan mal
       setMostrarError(true)
+      setCargando(false)
     }
   }
 
@@ -93,7 +100,11 @@ const IniciarSesion = () => {
                   onChange={() => setMostrarError(false)}
                 />
               </div>
-              <button type="submit" className="btn btn-primary w-100">Ingresar</button>
+              {/* Mientras se espera al backend el boton se desactiva y muestra un spinner */}
+              <button type="submit" className="btn btn-primary w-100" disabled={cargando}>
+                {cargando && <span className="spinner-border spinner-border-sm me-2" />}
+                {cargando ? 'Ingresando...' : 'Ingresar'}
+              </button>
             </form>
 
             {/* Mensaje de error que solo aparece si los datos estan mal */}

@@ -9,7 +9,14 @@
     <title>veterinaria</title>
   </head>
   <body>
-    <div id="root"></div>
+    <!-- este spinner se ve mientras la app se conecta con el backend -->
+    <!-- cuando react dibuja la app reemplaza todo lo que hay dentro de root -->
+    <div id="root">
+      <div class="d-flex flex-column align-items-center justify-content-center" style="min-height: 100vh">
+        <div class="spinner-border text-primary mb-3" style="width: 3rem; height: 3rem" role="status"></div>
+        <p class="text-muted">Cargando la tienda...</p>
+      </div>
+    </div>
     <script type="module" src="/src/main.jsx"></script>
   </body>
 </html>

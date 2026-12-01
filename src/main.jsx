@@ -7,6 +7,7 @@ import App from './App.jsx'
 import Tienda from './pages/tienda.jsx'
 import IniciarSesion from './pages/iniciarSesion.jsx'
 import Carrito from './pages/carrito.jsx'
+import CompraRealizada from './pages/compraRealizada.jsx'
 import AgendarHora from './pages/agendarHora.jsx'
 import Admin from './pages/Admin/admin.jsx'
 import GestionarCitas from './pages/Admin/gestionarCitas.jsx'
@@ -18,7 +19,13 @@ import { cargarProductos } from './services/productos'
 // el localstorage es un espacio del navegador donde la app guarda el carrito, el token y los productos
 // localStorage.clear borra todo lo guardado
 // se llama aqui para que cada vez que se abre o se recarga la app todo parta de cero
+// el carrito se guarda antes y se devuelve despues, porque al volver de webpay la pagina
+// se recarga y si el pago se cancela los productos tienen que seguir en el carrito
+const carritoGuardado = localStorage.getItem('carritoLiry')
 localStorage.clear()
+if (carritoGuardado !== null) {
+  localStorage.setItem('carritoLiry', carritoGuardado)
+}
 
 // antes de mostrar la app pide el token de la ui y con ese token trae los productos
 try {
@@ -40,6 +47,8 @@ createRoot(document.getElementById('root')).render(
         <Route path="/tienda" element={<Tienda />} />
         <Route path="/login" element={<IniciarSesion />} />
         <Route path="/carrito" element={<Carrito />} />
+        {/* pagina a la que vuelve webpay despues de pagar */}
+        <Route path="/compraRealizada" element={<CompraRealizada />} />
         <Route path="/agendarHora" element={<AgendarHora />} />
         <Route path="/admin" element={<Admin />} />
         <Route path="/gestionarCitas" element={<GestionarCitas />} />
