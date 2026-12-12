@@ -87,7 +87,7 @@ const AgendarHora = () => {
                     <div className="row g-3">
                       <div className="col-md-6">
                         <label htmlFor="NombreDueño" className="form-label">Nombre completo</label>
-                        <input type="text" className="form-control" id="NombreDueño" name="NombreDueño" required />
+                        <input type="text" className="form-control" id="NombreDueño" name="NombreDueño" autoComplete="name" required />
                       </div>
                     </div>
                   </fieldset>

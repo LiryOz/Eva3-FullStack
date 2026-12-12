@@ -213,9 +213,39 @@ main {
     display: flex;
     align-items: center;
     gap: 1.25rem;
-    margin: 0;
+    margin: 0 0 0 auto;
     padding: 0;
     list-style: none;
+}
+
+/* Contenedor del boton de ayuda y del boton de hamburguesa */
+.nav-acciones {
+    display: flex;
+    align-items: center;
+    gap: .6rem;
+    margin-left: 1rem;
+}
+
+/* Boton redondo con el signo "?" que abre el manual de usuario */
+.nav-ayuda {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 2rem;
+    height: 2rem;
+    border: 2px solid rgb(255 255 255 / 70%);
+    border-radius: 50%;
+    color: #fff;
+    font-weight: 700;
+    text-decoration: none;
+    transition: background-color .2s ease;
+}
+
+.nav-ayuda:hover,
+.nav-ayuda:focus-visible,
+.nav-ayuda.active {
+    color: #fff;
+    background-color: rgb(255 255 255 / 18%);
 }
 
 .nav-links a {
@@ -278,8 +308,16 @@ main {
         display: block;
     }
 
+    /* la ayuda y la hamburguesa quedan a la derecha del logo */
+    .nav-acciones {
+        margin-left: auto;
+    }
+
     /* los enlaces se esconden y quedan uno debajo del otro */
+    /* order: 3 los manda a la segunda linea, debajo del logo y los botones */
     .nav-links {
+        order: 3;
+        margin: 0;
         display: none;
         flex-direction: column;
         align-items: stretch;

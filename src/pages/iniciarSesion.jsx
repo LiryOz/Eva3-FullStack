@@ -1,17 +1,44 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { useNavigate } from 'react-router'
 import Header from '../components/header'
 import Footer from '../components/footer'
-import { guardarSesion, iniciarSesion, obtenerUsuarioActual, usarTokenUI } from '../services/api'
+import {
+  guardarSesion,
+  iniciarSesion,
+  mensajeCredencialesIncorrectas,
+  obtenerUsuarioActual,
+  usarTokenUI,
+} from '../services/api'
+
+// cuentas de prueba que existen en el backend (repositories/usersRepository.py)
+// es un proyecto de estudiantes, por eso se muestran en pantalla
+const usuariosDePrueba = [
+  { rol: 'Admin', correo: 'admin@liry.cl', contrasena: 'H0clFnDwxx31Q35VhXbq' },
+  { rol: 'Vendedor', correo: 'vendedor1@liry.cl', contrasena: 'mxXKNfKpHLHf6He5T1EF' },
+]
+
+// textos de los dos avisos de error
+const errorCredenciales = '❌ Credenciales incorrectas. Intenta nuevamente.'
+const errorServidor = '❌ No se pudo conectar con el servidor. Espera un momento e intenta nuevamente.'
 
 // Muestra el formulario para entrar como administrador o vendedor
 const IniciarSesion = () => {
   // Permite cambiar de pagina desde el codigo
   const navigate = useNavigate()
-  // Indica si se muestra el mensaje de datos incorrectos
-  const [mostrarError, setMostrarError] = useState(false)
+  // Texto del aviso de error; si esta vacio no se muestra nada
+  const [mensajeError, setMensajeError] = useState('')
   // Indica si se esta esperando la respuesta del backend
   const [cargando, setCargando] = useState(false)
+  // referencias a los campos para poder rellenarlos con los botones "Usar"
+  const campoCorreo = useRef(null)
+  const campoContrasena = useRef(null)
+
+  // escribe en el formulario el correo y la contraseña de una cuenta de prueba
+  const usarCuenta = (cuenta) => {
+    campoCorreo.current.value = cuenta.correo
+    campoContrasena.current.value = cuenta.contrasena
+    setMensajeError('')
+  }
 
   // si alguien tenia la sesion abierta y vuelve al login se cierra su sesion
   // y se vuelve a usar el token de la ui
@@ -49,12 +76,17 @@ const IniciarSesion = () => {
         navigate('/vendedor')
       } else {
         // la cuenta de la ui u otro rol no pueden entrar
-        setMostrarError(true)
+        setMensajeError(errorCredenciales)
         setCargando(false)
       }
-    } catch {
-      // si el backend responde con error los datos estan mal
-      setMostrarError(true)
+    } catch (error) {
+      if (error.message === mensajeCredencialesIncorrectas) {
+        // el backend respondio que el correo o la contraseña estan mal
+        setMensajeError(errorCredenciales)
+      } else {
+        // el backend no respondio (apagado, despertando en render o sin internet)
+        setMensajeError(errorServidor)
+      }
       setCargando(false)
     }
   }
@@ -68,10 +100,24 @@ const IniciarSesion = () => {
             <h2 className="text-center mb-4">Iniciar Sesión</h2>
 
             {/* cuentas de ejemplo que existen en el backend para poder probar */}
+            {/* el boton Usar rellena el formulario para no equivocarse al escribir */}
             <div className="alert alert-light text-dark small">
-              <strong>Usuarios de prueba:</strong><br />
-              Admin: admin@liry.cl / H0clFnDwxx31Q35VhXbq<br />
-              Vendedor: vendedor1@liry.cl / mxXKNfKpHLHf6He5T1EF
+              <strong>Usuarios de prueba:</strong>
+              {usuariosDePrueba.map((cuenta) => (
+                <div key={cuenta.correo} className="d-flex justify-content-between align-items-center gap-2 mt-2">
+                  <span>
+                    {cuenta.rol}: {cuenta.correo}<br />
+                    <code>{cuenta.contrasena}</code>
+                  </span>
+                  <button
+                    type="button"
+                    className="btn btn-outline-primary btn-sm"
+                    onClick={() => usarCuenta(cuenta)}
+                  >
+                    Usar {cuenta.rol}
+                  </button>
+                </div>
+              ))}
             </div>
 
             {/* Formulario de correo y contraseña */}
@@ -84,8 +130,10 @@ const IniciarSesion = () => {
                   id="input-email"
                   name="email"
                   placeholder="ejemplo@tienda.cl"
+                  autoComplete="username"
                   required
-                  onChange={() => setMostrarError(false)}
+                  ref={campoCorreo}
+                  onChange={() => setMensajeError('')}
                 />
               </div>
               <div className="mb-3">
@@ -96,8 +144,10 @@ const IniciarSesion = () => {
                   id="input-password"
                   name="password"
                   placeholder="****"
+                  autoComplete="current-password"
                   required
-                  onChange={() => setMostrarError(false)}
+                  ref={campoContrasena}
+                  onChange={() => setMensajeError('')}
                 />
               </div>
               {/* Mientras se espera al backend el boton se desactiva y muestra un spinner */}
@@ -107,10 +157,10 @@ const IniciarSesion = () => {
               </button>
             </form>
 
-            {/* Mensaje de error que solo aparece si los datos estan mal */}
-            {mostrarError && (
+            {/* Mensaje de error que solo aparece si algo salio mal */}
+            {mensajeError !== '' && (
               <div className="alert alert-danger bg-white text-danger fw-semibold mt-3 mb-0 text-center" role="alert">
-                ❌ Credenciales incorrectas. Intenta nuevamente.
+                {mensajeError}
               </div>
             )}
           </div>
