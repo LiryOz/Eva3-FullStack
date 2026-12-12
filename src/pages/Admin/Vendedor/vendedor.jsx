@@ -156,32 +156,45 @@ const Vendedor = () => {
             <h2 className="h5">{tituloFormulario}</h2>
 
             {/* Cada campo guarda lo que se escribe en su propia variable */}
+            {/* htmlFor une cada etiqueta con su campo por el id */}
+            <label htmlFor="producto-nombre" className="form-label">Nombre</label>
             <input
+              id="producto-nombre"
               className="form-control mb-2"
-              placeholder="Nombre"
+              placeholder="Ej: Cama para gatos"
+              autoComplete="off"
               value={nombre}
               onChange={(event) => setNombre(event.target.value)}
               required
             />
+            <label htmlFor="producto-descripcion" className="form-label">Descripción</label>
             <input
+              id="producto-descripcion"
               className="form-control mb-2"
-              placeholder="Descripción"
+              placeholder="Breve descripción del producto"
+              autoComplete="off"
               value={descripcion}
               onChange={(event) => setDescripcion(event.target.value)}
               required
             />
+            <label htmlFor="producto-precio" className="form-label">Precio (CLP)</label>
             <input
+              id="producto-precio"
               className="form-control mb-2"
               type="number"
-              min="0"
-              placeholder="Precio"
+              min="1"
+              step="1"
+              placeholder="Ej: 9990"
               value={precio}
               onChange={(event) => setPrecio(event.target.value)}
               required
             />
+            <label htmlFor="producto-imagen" className="form-label">Ruta de imagen <span className="text-muted">(opcional)</span></label>
             <input
+              id="producto-imagen"
               className="form-control mb-3"
-              placeholder="Ruta de imagen (opcional)"
+              placeholder="/imagenProducto1.png"
+              autoComplete="off"
               value={imagen}
               onChange={(event) => setImagen(event.target.value)}
             />

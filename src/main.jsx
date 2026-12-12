@@ -9,27 +9,23 @@ import IniciarSesion from './pages/iniciarSesion.jsx'
 import Carrito from './pages/carrito.jsx'
 import CompraRealizada from './pages/compraRealizada.jsx'
 import AgendarHora from './pages/agendarHora.jsx'
+import Ayuda from './pages/ayuda.jsx'
 import Admin from './pages/Admin/admin.jsx'
 import GestionarCitas from './pages/Admin/gestionarCitas.jsx'
 import Usuarios from './pages/Admin/usuarios.jsx'
 import Vendedor from './pages/Admin/Vendedor/vendedor.jsx'
-import { usarTokenUI } from './services/api'
+import RutaProtegida from './components/rutaProtegida.jsx'
+import { revisarToken } from './services/api'
 import { cargarProductos } from './services/productos'
 
-// el localstorage es un espacio del navegador donde la app guarda el carrito, el token y los productos
-// localStorage.clear borra todo lo guardado
-// se llama aqui para que cada vez que se abre o se recarga la app todo parta de cero
-// el carrito se guarda antes y se devuelve despues, porque al volver de webpay la pagina
-// se recarga y si el pago se cancela los productos tienen que seguir en el carrito
-const carritoGuardado = localStorage.getItem('carritoLiry')
-localStorage.clear()
-if (carritoGuardado !== null) {
-  localStorage.setItem('carritoLiry', carritoGuardado)
-}
-
-// antes de mostrar la app pide el token de la ui y con ese token trae los productos
+// el localstorage es un espacio del navegador donde la app guarda el carrito, el token y el usuario
+// NO se borra al recargar: asi el admin o vendedor sigue con su sesion abierta despues de un F5
+// revisarToken mira el token guardado:
+// - si no hay token o ya vencio pide el de la ui (y la sesion del admin/vendedor termina)
+// - si le queda poco tiempo lo renueva
+// despues, con ese token, trae los productos
 try {
-  await usarTokenUI()
+  await revisarToken()
   await cargarProductos()
 } catch (error) {
   // si el backend no esta prendido la app se muestra igual pero sin productos
@@ -50,10 +46,14 @@ createRoot(document.getElementById('root')).render(
         {/* pagina a la que vuelve webpay despues de pagar */}
         <Route path="/compraRealizada" element={<CompraRealizada />} />
         <Route path="/agendarHora" element={<AgendarHora />} />
-        <Route path="/admin" element={<Admin />} />
-        <Route path="/gestionarCitas" element={<GestionarCitas />} />
-        <Route path="/usuarios" element={<Usuarios />} />
-        <Route path="/vendedor" element={<Vendedor />} />
+        {/* manual de usuario que se abre con el boton "?" del menu */}
+        <Route path="/ayuda" element={<Ayuda />} />
+        {/* paginas protegidas: RutaProtegida solo las muestra si la sesion tiene el rol indicado */}
+        <Route path="/admin" element={<RutaProtegida roles={['admin']}><Admin /></RutaProtegida>} />
+        <Route path="/gestionarCitas" element={<RutaProtegida roles={['admin']}><GestionarCitas /></RutaProtegida>} />
+        <Route path="/usuarios" element={<RutaProtegida roles={['admin']}><Usuarios /></RutaProtegida>} />
+        {/* el backend deja al admin modificar productos, por eso tambien puede entrar aqui */}
+        <Route path="/vendedor" element={<RutaProtegida roles={['vendedor', 'admin']}><Vendedor /></RutaProtegida>} />
         <Route path="/test" element={<App />} />
       </Routes>
     </BrowserRouter>

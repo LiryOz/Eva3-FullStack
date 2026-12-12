@@ -23,20 +23,28 @@ const BarraNavegacion = ({ children }) => {
           Veterinaria Liry
         </NavLink>
 
-        {/* Boton de hamburguesa: solo se ve en pantallas chicas (ver index.css) */}
-        {/* Cada clic cambia menuAbierto de true a false o al reves */}
-        <button
-          className="nav-toggle"
-          type="button"
-          aria-label={menuAbierto ? 'Cerrar menú' : 'Abrir menú'}
-          aria-expanded={menuAbierto}
-          onClick={() => setMenuAbierto(!menuAbierto)}
-        >
-          {menuAbierto ? '✕' : '☰'}
-        </button>
-
         {/* Enlaces del menu */}
         <ul className={clasesMenu}>{children}</ul>
+
+        {/* Botones de la derecha: se ven siempre, tambien en celulares */}
+        <div className="nav-acciones">
+          {/* Boton de ayuda: abre el manual de usuario */}
+          <NavLink className="nav-ayuda" to="/ayuda" aria-label="Ayuda" title="Ayuda: manual de usuario">
+            ?
+          </NavLink>
+
+          {/* Boton de hamburguesa: solo se ve en pantallas chicas (ver index.css) */}
+          {/* Cada clic cambia menuAbierto de true a false o al reves */}
+          <button
+            className="nav-toggle"
+            type="button"
+            aria-label={menuAbierto ? 'Cerrar menú' : 'Abrir menú'}
+            aria-expanded={menuAbierto}
+            onClick={() => setMenuAbierto(!menuAbierto)}
+          >
+            {menuAbierto ? '✕' : '☰'}
+          </button>
+        </div>
       </div>
     </nav>
   )
